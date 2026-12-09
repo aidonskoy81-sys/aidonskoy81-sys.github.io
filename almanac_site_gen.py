@@ -147,7 +147,13 @@ def main():
     books = 0
     try:
         man = json.load(open(os.path.join(PROJ, 'manifest.json')))
-        recs = man if isinstance(man, list) else list(man.get('books', []))
+        if isinstance(man, list):
+            recs = man
+        elif 'books' in man:
+            recs = list(man['books']) if isinstance(man['books'], list) else list(man['books'].values())
+        else:
+            recs = list(man.values())
+        recs = [r for r in recs if isinstance(r, dict)]
         books = sum(1 for r in recs if r.get('digest'))
     except (OSError, json.JSONDecodeError):
         books = len(digests)
