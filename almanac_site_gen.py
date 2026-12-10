@@ -54,8 +54,16 @@ NAV = [
     ('algoritmy.html', 'Алгоритмы'),
     ('biblioteka.html', 'Библиотека'),
     ('dnevnik.html', 'Дневник'),
+    ('https://aidonskoy81-sys.github.io/patrioty/', 'Альманах героев'),
     ('o-nas.html', 'Псевдоним'),
 ]
+
+def nav_join(base):
+    out = []
+    for href, n in NAV:
+        h = href if href.startswith('http') else base + href
+        out.append(f'<a href="{h}">{esc(n)}</a>')
+    return ' · '.join(out)
 
 def esc(s): return H.escape(s)
 
@@ -106,7 +114,7 @@ def anchor(title):
     return 's-' + re.sub(r'\s+', '-', t).strip('-')
 
 def page(fname, title, body, count=0):
-    nav = ' · '.join(f'<a href="{href}">{esc(n)}</a>' for href, n in NAV)
+    nav = nav_join('')
     html_doc = f"""<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -178,7 +186,7 @@ def main():
         title = title_m.group(1) if title_m else slug
         intro = re.sub(r'^#.*?\n', '', md, count=1).strip().split('\n')
         snippet = ' '.join(intro[:3])[:220]
-        nav =' · '.join(f'<a href="../{href}">{esc(n)}</a>' for href, n in NAV)
+        nav = nav_join('../')
         html_doc = f"""<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><link rel="stylesheet" href="../style.css"></head><body>
