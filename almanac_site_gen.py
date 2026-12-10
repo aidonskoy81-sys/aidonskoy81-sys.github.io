@@ -277,7 +277,10 @@ def main():
               f"(источник — каталог проекта). Лицензия: {LICENSE}\n")
     with open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8') as f:
         f.write(readme)
-    shutil.copy(os.path.abspath(__file__), os.path.join(OUT, 'almanac_site_gen.py'))
+    src_gen = os.path.abspath(__file__)
+    dst_gen = os.path.join(OUT, 'almanac_site_gen.py')
+    if src_gen != dst_gen:
+        shutil.copy(src_gen, dst_gen)
     print(f"сайт собран: {n_ukaz} указов, {n_alg} алгоритмов, дайджестов {len(digests)}, записей дневника {len(readings)}")
 
 if __name__ == '__main__':
