@@ -54,16 +54,8 @@ NAV = [
     ('algoritmy.html', 'Алгоритмы'),
     ('biblioteka.html', 'Библиотека'),
     ('dnevnik.html', 'Дневник'),
-    ('https://aidonskoy81-sys.github.io/patrioty/', 'Альманах героев'),
     ('o-nas.html', 'Псевдоним'),
 ]
-
-def nav_join(base):
-    out = []
-    for href, n in NAV:
-        h = href if href.startswith('http') else base + href
-        out.append(f'<a href="{h}">{esc(n)}</a>')
-    return ' · '.join(out)
 
 def esc(s): return H.escape(s)
 
@@ -114,7 +106,7 @@ def anchor(title):
     return 's-' + re.sub(r'\s+', '-', t).strip('-')
 
 def page(fname, title, body, count=0):
-    nav = nav_join('')
+    nav = ' · '.join(f'<a href="{href}">{esc(n)}</a>' for href, n in NAV)
     html_doc = f"""<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -186,7 +178,7 @@ def main():
         title = title_m.group(1) if title_m else slug
         intro = re.sub(r'^#.*?\n', '', md, count=1).strip().split('\n')
         snippet = ' '.join(intro[:3])[:220]
-        nav = nav_join('../')
+        nav =' · '.join(f'<a href="../{href}">{esc(n)}</a>' for href, n in NAV)
         html_doc = f"""<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><link rel="stylesheet" href="../style.css"></head><body>
@@ -277,10 +269,7 @@ def main():
               f"(источник — каталог проекта). Лицензия: {LICENSE}\n")
     with open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8') as f:
         f.write(readme)
-    src_gen = os.path.abspath(__file__)
-    dst_gen = os.path.join(OUT, 'almanac_site_gen.py')
-    if src_gen != dst_gen:
-        shutil.copy(src_gen, dst_gen)
+    shutil.copy(os.path.abspath(__file__), os.path.join(OUT, 'almanac_site_gen.py'))
     print(f"сайт собран: {n_ukaz} указов, {n_alg} алгоритмов, дайджестов {len(digests)}, записей дневника {len(readings)}")
 
 if __name__ == '__main__':
